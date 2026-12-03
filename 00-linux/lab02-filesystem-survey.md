@@ -1,4 +1,4 @@
-# LAB-03 — Filesystem Survey
+# LAB-02 — Filesystem Survey
 
 ## Objective
 To identify where the package manager of a Linux workstation stores its important system resouces, specifically the following:
@@ -14,7 +14,7 @@ To identify where the package manager of a Linux workstation stores its importan
 | **OS** | Linux (ArchLinux distribution)
 | **Shell** | Bash
 | **Investigated Application** | Pacman package manager
-| **Date** | 12/03/2026 |
+| **Date** | 2026-12-03 |
 
 
 ## Investigation
@@ -111,15 +111,29 @@ The output of this search showed a directory named local which should be pacman'
 ls -la /var/lib/pacman/local
 ```
 
-*Note due to the output containing so much information it will not be displayed here*
+*Note due to the output containing so much information on installed packages it will not be displayed here*
 
-The result for the manual inspect confirmed that it is indeed the local package database of pacman as the data it contains include the packages installed by pacman.
+Additional verification was done using:
+```
+pacman-conf
+```
+
+*The output showed many information unnecessary to this lab so it will not be pasted here in full*
+
+One important snippet on the output is:
+```
+DBPath = /var/lib/pacman/
+```
+
+The result for the manual inspection and utilizing effectie configuration confirmed that it is indeed the local package database of pacman as the data it contains include the packages installed by pacman.
+
+
 
 ##### Findings
 The persistent state path is `/var/lib/pacman`
 
 #### Technical Reasoning
-Following FHS, persistent state information is usually located on /var/lib away from its configuration and logs. 
+Following FHS, persistent state information is usually located on /var/lib away from its configuration and logs. The usage of effective configuration cmd for pacman which is `pacman-conf` is incredibly helpful on verification as it contains all configuration information which includes but not limited to the DBPath.
 
 ### Logs
 Following the standard placement for log locations, the search was done on `/var/log` then we pipe the stdout to `grep` to filter out to only get what we want using:
@@ -137,17 +151,31 @@ The result showed one file which matches the file being searched, then to confir
 cat /var/log/pacman.log
 ```
 
-*The lab instructions explicitly states to avoid copying entire system configuration files so the output will not be shown.*
+*The lab instructions explicitly states to avoid copying log file contents so the output will not be shown.*
 
 The following are the observed indicators which allows us to confirm this:
 - file name match
 - log output showing everything about pacman events
 
+Additional verification was done with effective configuration using:
+```
+pacman-conf
+```
+*Just like the earlier run of this command on Persistent State, the output showed many information unnecessary to this lab so it will not be pasted here in full*
+
+One snippet from the output shows:
+```
+LogFile = /var/log/pacman.log
+```
+
+That goes to show that the log file path of pacman shown earlier is confirmed to be true. 
+
+
 #### Findings
 The pacman log file is found to be `/var/log/pacman.log`
 
 #### Technical Reasoning
-The pacman log was easily found following FHS on usual log locations which is on `/var/log`
+The pacman log was easily found following FHS on usual log locations which is on `/var/log`. From the earlier run of the effective configuration command for pacman using `pacman-conf` included but not limited to the result of LogFile path.
 
 ## Summary of Findings
 | Resource | Verified Location | Purpose |
