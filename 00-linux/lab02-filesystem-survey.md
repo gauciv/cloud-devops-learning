@@ -42,10 +42,10 @@ pacman is /usr/sbin/pacman
 ```
 
 #### Findings
-The executable path was found to be `/usr/sbin/pacman` through `command -v` and verified using `type -a`.
+The executable path was found to be `/usr/sbin/pacman` through `command -v` and verified using `type`.
 
 #### Technical Reasoning
-`command -v` forced the shell to execute the program without running its built-in function. It allowed us to see what path the shell resolved to execute the program. Verified this using 'type' which allows us to see how the shell interprets the command.
+Following the FHS, executable paths are commonly located on /usr/bin, /usr/local/bin, /usr/sbin where in this case we have confirmed that the executable path lived on /usr/sbin. `command -v` allowed us to see what path the shell resolves without executing the command. Verified this using 'type' which allows us to see how the shell interprets the command.
 
 ### Configuration
 Following the convention on system wide configuration location, the search was executed on `/etc` then piped its stdout to `grep` to filter out unneeded information :
@@ -106,7 +106,14 @@ drwxr-xr-x 1 root root 59100 Dec  3 15:16 local
 drwxr-xr-x 1 root root   142 Dec  3 15:16 sync
 ```
 
-The result of this search showed a directory named local which should be pacman's local package database, and with this the path is confirmed
+The output of this search showed a directory named local which should be pacman's local package database. To confirm, a manual directory content was done using:
+```
+ls -la /var/lib/pacman/local
+```
+
+*Note due to the output containing so much information it will not be displayed here*
+
+The result for the manual inspect confirmed that it is indeed the local package database of pacman as the data it contains include the packages installed by pacman.
 
 ##### Findings
 The persistent state path is `/var/lib/pacman`
